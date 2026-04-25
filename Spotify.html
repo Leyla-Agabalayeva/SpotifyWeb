@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Spotify</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:#000;color:#fff;
+  display:flex;flex-direction:column;
+  height:100vh;overflow:hidden;
+  font-size:13px;
+}
+button{cursor:pointer;border:none;background:none;color:inherit;font-family:inherit;}
+a{text-decoration:none;color:inherit;}
+input{font-family:inherit;}
+
+/* ─── TITLEBAR ─── */
+#titlebar{
+  display:flex;align-items:center;
+  height:36px;background:#000;
+  padding:0 14px;gap:8px;flex-shrink:0;
+}
+.tb-dots{display:flex;gap:3px;align-items:center;padding:4px;}
+.tb-dots span{width:3px;height:3px;border-radius:50%;background:#a7a7a7;display:block;}
+.tb-arrow{color:#a7a7a7;font-size:22px;line-height:1;padding:0 2px;}
+.tb-arrow:hover{color:#fff;}
+.tb-center{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;}
+.tb-home-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+}
+.tb-home-btn:hover{background:rgba(255,255,255,.2);}
+.tb-searchbar{
+  display:flex;align-items:center;gap:8px;
+  background:#242424;border:1px solid transparent;
+  border-radius:500px;height:28px;padding:0 12px;width:400px;
+  transition:border .15s;
+}
+.tb-searchbar:focus-within{border-color:#fff;}
+.tb-searchbar input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:12px;}
+.tb-searchbar input::placeholder{color:#a7a7a7;}
+.tb-sdiv{width:1px;height:14px;background:#444;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:4px;}
+.tb-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.tb-icon:hover{background:rgba(255,255,255,.1);}
+.tb-icon svg{display:block;}
+.tb-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:#e91e63;color:#fff;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.tb-win{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#a7a7a7;border-radius:3px;}
+.tb-win:hover{background:rgba(255,255,255,.1);color:#fff;}
+.tb-close:hover{background:#e81123;color:#fff;}
+
+/* ─── APP BODY ─── */
+#app{display:flex;flex:1;overflow:hidden;gap:8px;padding:0 8px 8px;background:#000;}
+
+/* ─── SIDEBAR ─── */
+#sidebar{
+  width:72px;flex-shrink:0;
+  background:#121212;border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;
+  padding:10px 0;gap:4px;overflow:hidden;
+}
+.sb-top{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 10px;}
+.sb-icon-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;}
+.sb-icon-btn:hover{background:rgba(255,255,255,.1);}
+.sb-divider{width:40px;height:1px;background:#2a2a2a;}
+.sb-list{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 8px;}
+.sb-item{width:48px;height:48px;border-radius:6px;overflow:hidden;cursor:pointer;transition:transform .15s;flex-shrink:0;}
+.sb-item:hover{transform:scale(1.06);}
+.sb-item img{width:100%;height:100%;object-fit:cover;display:block;}
+.sb-liked{background:linear-gradient(135deg,#4a00a5 0%,#7a5af8 100%);display:flex;align-items:center;justify-content:center;}
+.sb-green{background:#1e3a20;}
+.sb-p1{background:linear-gradient(135deg,#1a1a2e,#0d0d1a);}
+.sb-p2{background:linear-gradient(135deg,#2a1000,#1a0800);}
+.sb-p3{background:linear-gradient(135deg,#002a10,#001a08);}
+.sb-p4{background:linear-gradient(135deg,#1a001a,#0d000d);}
+.sb-p5{background:linear-gradient(135deg,#0a0a0a,#1a1a1a);}
+.sb-p6{background:linear-gradient(135deg,#2a1500,#1a0d00);}
+
+/* ─── MAIN ─── */
+#main{
+  flex:1;min-width:0;
+  background:linear-gradient(180deg,#1c1c1c 0%,#121212 250px);
+  border-radius:8px;overflow-y:auto;
+  padding:16px 20px 24px;
+}
+#main::-webkit-scrollbar{width:6px;}
+#main::-webkit-scrollbar-thumb{background:#555;border-radius:3px;}
+
+/* tabs */
+.tabs{display:flex;gap:8px;margin-bottom:18px;}
+.tab{
+  background:#2a2a2a;color:#fff;font-size:13px;font-weight:700;
+  padding:6px 16px;border-radius:500px;transition:background .15s;
+}
+.tab:hover{background:#333;}
+.tab.active{background:#fff;color:#000;}
+
+/* quick grid */
+.quick{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:7px;margin-bottom:26px;
+}
+.qcard{
+  display:flex;align-items:center;gap:0;
+  border-radius:6px;overflow:hidden;height:54px;
+  cursor:pointer;transition:background .15s;font-weight:700;font-size:13px;
+}
+.qcard:hover{filter:brightness(1.15);}
+.qcard-thumb{width:54px;height:54px;flex-shrink:0;background-size:cover;background-position:center;}
+.qcard-label{padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.q-heart{background:linear-gradient(135deg,#4a00a5,#7a5af8);display:flex;align-items:center;justify-content:center;}
+.q-bg1{background:#4a1a8a;}
+.q-bg2{background:#1c1c1c;}
+.q-bg3{background:#181818;}
+.q-bg4{background:#1a1a1a;}
+
+/* section */
+.section{margin-bottom:28px;}
+.sec-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px;}
+.sec-meta{display:flex;flex-direction:column;}
+.sec-label{font-size:11px;color:#a7a7a7;margin-bottom:2px;}
+.sec-title{font-size:22px;font-weight:700;letter-spacing:-.02em;}
+.show-all{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#a7a7a7;cursor:pointer;}
+.show-all:hover{color:#fff;}
+
+/* cards row */
+.cards{display:flex;gap:14px;}
+.card{flex:1;min-width:0;cursor:pointer;}
+.card:hover .card-img-wrap{filter:brightness(1.1);}
+.card-img-wrap{
+  position:relative;width:100%;aspect-ratio:1/1;
+  border-radius:6px;overflow:hidden;transition:filter .2s;
+  background:#2a2a2a;
+}
+.card-img{width:100%;height:100%;object-fit:cover;display:block;}
+.card-title{font-size:12px;color:#a7a7a7;margin-top:8px;line-height:1.4;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+
+/* daily mix overlays */
+.dm-badge{
+  position:absolute;bottom:10px;left:8px;
+  font-size:8.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  background:rgba(0,0,0,.45);padding:2px 5px;border-radius:3px;
+}
+.dm-num{
+  position:absolute;bottom:4px;right:7px;
+  font-size:30px;font-weight:900;letter-spacing:-.04em;line-height:1;
+  text-shadow:0 2px 10px rgba(0,0,0,.8);
+}
+
+/* play overlay */
+.play-over{
+  position:absolute;bottom:8px;right:8px;
+  width:42px;height:42px;border-radius:50%;
+  background:#1db954;color:#000;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:translateY(6px);
+  transition:opacity .2s,transform .2s,box-shadow .2s;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.card:hover .play-over{opacity:1;transform:translateY(0);}
+.play-over:hover{background:#1ed760;transform:scale(1.06)!important;}
+
+/* radio card */
+.radio-img{
+  width:100%;height:100%;
+  background:#1e1e1e;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+}
+.radio-badge{
+  position:absolute;top:8px;right:8px;
+  font-size:9px;font-weight:700;letter-spacing:.1em;color:#a7a7a7;
+  background:rgba(0,0,0,.6);padding:2px 6px;border-radius:3px;
+  display:flex;align-items:center;gap:4px;
+}
+.radio-disc{
+  width:55%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at center,#555 0%,#222 40%,#444 70%,#1a1a1a 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.radio-disc-hole{width:18%;aspect-ratio:1;border-radius:50%;background:#111;}
+.radio-name{font-size:11px;font-weight:600;color:#fff;text-align:center;padding:0 6px;}
+
+/* ielts card */
+.ielts-grid{
+  width:100%;height:100%;
+  background:#c0006a;
+  display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:12px;
+}
+.ielts-cell{
+  background:#e91e8c;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;letter-spacing:.05em;
+}
+
+/* ─── RIGHT PANEL ─── */
+#rpanel{
+  width:330px;flex-shrink:0;
+  background:#121212;border-radius:8px;
+  display:flex;flex-direction:column;
+  padding:10px;
+}
+.rp-top{display:flex;justify-content:flex-end;}
+.rp-toggle{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:4px;}
+.rp-toggle:hover{background:rgba(255,255,255,.1);}
+.rp-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;}
+.rp-body p{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em;}
+.rp-search{
+  background:#1db954;color:#000;
+  font-size:14px;font-weight:700;font-family:inherit;
+  padding:12px 34px;border-radius:500px;
+  transition:background .15s,transform .15s;
+}
+.rp-search:hover{background:#1ed760;transform:scale(1.04);}
+
+/* ─── PLAYER ─── */
+#player{
+  height:70px;background:#181818;border-top:1px solid #282828;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;flex-shrink:0;
+}
+.pl-left{width:220px;}
+.pl-center{display:flex;align-items:center;gap:18px;}
+.pl-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;transition:transform .15s;}
+.pl-btn:hover{transform:scale(1.15);}
+.pl-play{
+  width:34px;height:34px;border-radius:50%;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+}
+.pl-play:hover{transform:scale(1.08);}
+.pl-right{width:220px;display:flex;align-items:center;justify-content:flex-end;gap:10px;}
+.vol-bar{width:90px;height:4px;background:#535353;border-radius:2px;cursor:pointer;}
+.vol-fill{height:100%;width:65%;background:#fff;border-radius:2px;transition:background .2s;}
+.vol-bar:hover .vol-fill{background:#1db954;}
+</style>
+</head>
+<body>
+
+<!-- ════════════ TITLEBAR ════════════ -->
+<div id="titlebar">
+  <!-- left -->
+  <button class="tb-dots"><span></span><span></span><span></span></button>
+  <button class="tb-arrow" style="font-size:26px;margin-top:-1px;">‹</button>
+  <button class="tb-arrow" style="font-size:26px;margin-top:-1px;">›</button>
+
+  <!-- center -->
+  <div class="tb-center">
+    <button class="tb-home-btn">🏠</button>
+    <div class="tb-searchbar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a7a7a7" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="What do you want to play?"/>
+      <div class="tb-sdiv"></div>
+      <svg width="14" height="14" fill="#a7a7a7" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </div>
+  </div>
+
+  <!-- right -->
+  <div class="tb-right">
+    <button class="tb-icon"><svg width="16" height="16" fill="none" stroke="#a7a7a7" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+    <button class="tb-icon"><svg width="16" height="16" fill="none" stroke="#a7a7a7" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
+    <div class="tb-avatar">L</div>
+    <button class="tb-win">−</button>
+    <button class="tb-win">⬜</button>
+    <button class="tb-win tb-close">✕</button>
+  </div>
+</div>
+
+<!-- ════════════ APP BODY ════════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-top">
+      <button class="sb-icon-btn">
+        <svg width="20" height="20" fill="none" stroke="#a7a7a7" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r=".5" fill="#a7a7a7"/><circle cx="3" cy="12" r=".5" fill="#a7a7a7"/><circle cx="3" cy="18" r=".5" fill="#a7a7a7"/></svg>
+      </button>
+      <button class="sb-icon-btn">
+        <svg width="18" height="18" fill="none" stroke="#a7a7a7" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+    <div class="sb-list">
+      <div class="sb-item sb-liked">
+        <svg width="20" height="20" fill="white" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <div class="sb-item sb-green" ><img src="https://i.pinimg.com/736x/f7/8d/c8/f78dc876057d4701ccf92ed895b4c461.jpg" alt=""></div>
+      <div class="sb-item sb-p1"><img src="https://i.pinimg.com/736x/41/4f/34/414f3494fbd1b7ce4525185537af5282.jpg" alt=""></div>
+      <div class="sb-item sb-p2"><img src="https://i.pinimg.com/736x/a4/e0/a8/a4e0a818986cf149f0a9fc3b87a07d33.jpg" alt=""></div>
+      <div class="sb-item sb-p3"><img src="https://i.pinimg.com/1200x/81/b3/ef/81b3efda7b2132c525fb49adb129cd30.jpg" alt=""></div>
+      <div class="sb-item sb-p4"><img src="https://i.pinimg.com/1200x/b2/a4/c2/b2a4c24349c44efe0b6f640ba5e17905.jpg" alt=""></div>
+      <div class="sb-item sb-p5"><img src="https://i.pinimg.com/736x/11/8c/09/118c09bf2a024fe7227139b8809a92cd.jpg" alt=""></div>
+      <div class="sb-item sb-p6"><img src="https://i.pinimg.com/736x/24/bc/67/24bc6795dec8f0d53ca8aae106a7be9e.jpg" alt=""></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active">All</button>
+      <button class="tab">Music</button>
+      <button class="tab">Podcasts</button>
+    </div>
+
+    <!-- QUICK ACCESS -->
+    <div class="quick">
+      <!-- Liked Songs -->
+      <div class="qcard q-bg1">
+        <div class="qcard-thumb q-heart"><svg width="20" height="20" fill="white" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <span class="qcard-label">Liked Songs</span>
+      </div>
+      <!-- taycan -->
+      <div class="qcard q-bg2">
+        <div class="qcard-thumb" style="background:#1a1a1a url('https://i.pinimg.com/736x/da/d0/04/dad004073c39fb05ca02fa492b129ca2.jpg') center/cover;"></div>
+        <span class="qcard-label">Eminem</span>
+      </div>
+      <!-- Motive -->
+      <div class="qcard q-bg3">
+        <div class="qcard-thumb" style="background:#222 url('https://i.pinimg.com/736x/59/8b/ad/598bad190f9ac65383f3d87e6449f32d.jpg') center/cover;"></div>
+        <span class="qcard-label">Rihanna</span>
+      </div>
+      <!-- NOW OR NEVER -->
+      <div class="qcard q-bg4">
+        <div class="qcard-thumb" style="background:#1a2a10;">
+            <img src="https://i.pinimg.com/736x/90/f6/00/90f6008c4ad70196915052b98b58698e.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+
+        <span class="qcard-label">Doja Cat</span>
+      </div>
+      <!-- YIN YANG -->
+      <div class="qcard q-bg4">
+        <div class="qcard-thumb" style="background:#111;display:flex;align-items:center;justify-content:center;font-size:26px;color:white;">☯</div>
+        <span class="qcard-label">YIN YANG</span>
+      </div>
+      <!-- Habil Aliyev -->
+      <div class="qcard q-bg3">
+        <div class="qcard-thumb" style="background:#2a1500 url('https://i.pinimg.com/736x/d6/f2/8d/d6f28d89daef21cbb17962235fce0b87.jpg') center/cover;"></div>
+        <span class="qcard-label">Lana Del Rey</span>
+      </div>
+      <!-- Derinden -->
+      <div class="qcard q-bg4">
+        <div class="qcard-thumb" style="background:#0d1b2a;">
+            <img src="https://i.pinimg.com/736x/ea/ee/1f/eaee1f653cebc7246157d0d973841f6b.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <span class="qcard-label">Dua Lipa</span>
+      </div>
+      <!-- Aydınlandım Radio -->
+      <div class="qcard q-bg4">
+        <div class="qcard-thumb" style="background:#2a1020;">
+            <img src="https://i.pinimg.com/736x/45/dd/04/45dd04ba1be3a2f38896404cf0c662fb.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <span class="qcard-label">Chappell Roan</span>
+      </div>
+    </div>
+
+    <!-- MADE FOR LAYLA AGABALAYEVA -->
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-meta">
+          <span class="sec-label">Made For</span>
+          <span class="sec-title">Leyla Agabalayeva</span>
+        </div>
+        <a class="show-all">Show all</a>
+      </div>
+      <div class="cards">
+        <!-- DM01 -->
+        <div class="card">
+          <div class="card-img-wrap" style="background:linear-gradient(160deg,#0a3535,#091a30);">
+            <img src="https://i.pinimg.com/1200x/cc/06/a7/cc06a710aa7c1f168d659fd8adfb66e9.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            <span class="dm-badge" style="color:#29c9d4;">Daily Mix</span>
+            <span class="dm-num" style="color:#29c9d4;">01</span>
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">Melanie Martinez , Lia Shine, Ezhel and more</p>
+        </div>
+        <!-- DM02 -->
+        <div class="card">
+          <div class="card-img-wrap" style="background:linear-gradient(160deg,#252510,#3a3000);">
+            <img src="https://i.pinimg.com/736x/e6/e1/19/e6e119ed7a74c42d7f5e6cad4a77f149.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            <span class="dm-badge" style="color:#c6f135;">Daily Mix</span>
+            <span class="dm-num" style="color:#c6f135;">02</span>
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">BLACKPINK,Orkhan Zeynalli, Paster and...</p>
+        </div>
+        <!-- DM03 -->
+        <div class="card">
+          <div class="card-img-wrap" style="background:linear-gradient(160deg,#2a0808,#1a0520);">
+            <img src="https://i.pinimg.com/736x/4a/93/06/4a9306b0e78c15b50d8d3d151590281f.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            <span class="dm-badge" style="color:#e84040;">Daily Mix</span>
+            <span class="dm-num" style="color:#e84040;">03</span>
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">Justin Bieber, M Lisa, Şam and more</p>
+        </div>
+        <!-- DM04 -->
+        <div class="card">
+          <div class="card-img-wrap" style="background:linear-gradient(160deg,#280515,#1a0520);">
+            <img src="https://i.pinimg.com/736x/a5/17/4a/a5174ab8056ab7f519e321abd916a95f.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            <span class="dm-badge" style="color:#e8409a;">Daily Mix</span>
+            <span class="dm-num" style="color:#e8409a;">04</span>
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">Lady Gaga & Bruno Mars, Sena Şener, Perdenin...</p>
+        </div>
+        <!-- DM05 -->
+        <div class="card">
+          <div class="card-img-wrap" style="background:linear-gradient(160deg,#0a2010,#1a1a2a);">
+            <img src="https://i.pinimg.com/236x/e1/d4/f8/e1d4f89ac7185e635cf8ea0c85989135.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            <span class="dm-badge" style="color:#1db954;">Daily Mix</span>
+            <span class="dm-num" style="color:#1db954;">05</span>
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">Katy Perry, Onur Can Özcan, Toygar Işıklı...</p>
+        </div>
+        <!-- DM06 -->
+        <div class="card">
+          <div class="card-img-wrap" style="background:linear-gradient(160deg,#180a28,#0a1818);">
+            <img src="https://i.pinimg.com/736x/f9/af/27/f9af27143285daa2a6235c1c444a048d.jpg" alt="" style="width:100%;height:100%;object-fit:cover;">
+            <span class="dm-badge" style="color:#aa88ff;">Daily Mix</span>
+            <span class="dm-num" style="color:#aa88ff;" id="dm06n">06</span>
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">Selena Gomez, BLO, Organize and...
+        </div>
+      </div>
+    </div>
+
+    <!-- JUMP BACK IN -->
+    <div class="section">
+      <div class="sec-header">
+        <span class="sec-title">Jump back in</span>
+        <a class="show-all">Show all</a>
+      </div>
+      <div class="cards">
+        <!-- Yaşıyoken Anla -->
+        <div class="card">
+          <div class="card-img-wrap" style="background:#111 url('https://i.pinimg.com/736x/4c/9d/0e/4c9d0e56e48616dfdeb109489e12204b.jpg') center/cover;">
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">Teylor Swift</p>
+        </div>
+        <!-- Lvbel C5 — circular -->
+        <div class="card">
+          <div class="card-img-wrap" style="background:#2a1500 url('https://i.scdn.co/image/ab6761610000e5eb8ae7f2aaa9817a704a87ea36') center/cover;border-radius:50%!important;">
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">Lvbel C5</p>
+        </div>
+        <!-- Radio -->
+        <div class="card">
+          <div class="card-img-wrap">
+            <div class="radio-img">
+              <div class="radio-disc"><div class="radio-disc-hole"><img src="https://i.pinimg.com/1200x/96/80/c0/9680c0f572b40e6d0f62b3ca46b1d32e.jpg" alt="" style="width:100%;height:100%;object-fit:cover;"></div></div>
+              <div class="radio-name">Britney Spears</div>
+            </div>
+            <div class="radio-badge">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="#1db954"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="#000"/></svg>
+              RADIO
+            </div>
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">With Orkhan Zeynalli, ...</p>
+        </div>
+        <!-- Cambridge IELTS -->
+        <div class="card">
+          <div class="card-img-wrap">
+            <div class="ielts-grid">
+              <div class="ielts-cell">IELTS</div>
+              <div class="ielts-cell">IELTS</div>
+              <div class="ielts-cell">IELTS</div>
+              <div class="ielts-cell">IELTS</div>
+            </div>
+            <button class="play-over">▶</button>
+          </div>
+          <p class="card-title">Cambridge IELTS</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- RIGHT PANEL -->
+  <div id="rpanel">
+    <div class="rp-top">
+      <button class="rp-toggle">
+        <svg width="18" height="18" fill="none" stroke="#a7a7a7" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      </button>
+    </div>
+    <div class="rp-body">
+      <p>Find something<br>to play</p>
+      <button class="rp-search">Search</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- PLAYER -->
+<div id="player">
+  <div class="pl-left"></div>
+  <div class="pl-center">
+    <!-- shuffle -->
+    <button class="pl-btn"><svg width="16" height="16" fill="none" stroke="#a7a7a7" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg></button>
+    <!-- prev -->
+    <button class="pl-btn"><svg width="18" height="18" fill="#a7a7a7" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="3" height="16" rx="1"/></svg></button>
+    <!-- play/pause -->
+    <button class="pl-play"><svg width="15" height="15" fill="#000" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+    <!-- next -->
+    <button class="pl-btn"><svg width="18" height="18" fill="#a7a7a7" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16" y="4" width="3" height="16" rx="1"/></svg></button>
+    <!-- repeat -->
+    <button class="pl-btn"><svg width="16" height="16" fill="none" stroke="#a7a7a7" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+  </div>
+  <div class="pl-right">
+    <svg width="14" height="14" fill="none" stroke="#a7a7a7" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+    <div class="vol-bar"><div class="vol-fill"></div></div>
+    <svg width="14" height="14" fill="none" stroke="#a7a7a7" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+  </div>
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
